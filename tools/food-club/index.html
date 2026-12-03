@@ -146,7 +146,7 @@ textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,mo
 <section class="how"><details>
   <summary>How the math works</summary>
   <ul>
-    <li><b>Win %</b> comes from history. Across thousands of past rounds (NeoFoodClub's records), it looks up how often a pirate at these odds actually won, split by whether its odds went up ▲, down ▼ or stayed the same since opening, then scales the arena to 100%. Listed odds are often wrong in a consistent way: pirates stuck at 13:1 since opening win only about 4% of the time instead of 7.7%, while pirates whose odds drifted up win more than their new odds suggest, and ones whose odds dropped win less. Tested on past rounds it never saw, this predicts winners better than reading the odds at face value. If you have better numbers, type them into the Win % boxes. Pirates you leave blank share whatever chance is left.</li>
+    <li><b>Win %</b> comes from history. Across thousands of past rounds (NeoFoodClub's records), it looks up how often a pirate at these odds actually won, split by whether its odds went up ▲, down ▼ or stayed the same since opening, then scales the arena to 100%. Listed odds are often wrong in a consistent way: pirates stuck at 13:1 since opening win only about 4% of the time instead of 7.7%, while pirates whose odds drifted up win more than their new odds suggest, and ones whose odds dropped win less. It also adjusts for each pirate's own track record: Gooblah and Buck have beaten their odds over the years, and Squire has fallen short. Food matchups were tested too, but they made predictions worse, because the odds already account for them. Tested on past rounds it never saw, this predicts winners better than reading the odds at face value. If you have better numbers, type them into the Win % boxes. Pirates you leave blank share whatever chance is left.</li>
     <li><b>Fair odds</b> are 1 ÷ Win %: the payout at which a bet breaks even. When the listed odds are higher than the fair odds, the pirate is worth backing.</li>
     <li><b>Edge</b> is Win % × odds, the same as listed odds ÷ fair odds. Anything over 1.00× pays back more than it costs on average.</li>
     <li><b>Book</b> is the sum of 1 ÷ odds for an arena. Under 100% means the odds there are generous, so the arena leans in your favor.</li>
@@ -196,11 +196,13 @@ function buildArenas(){
 // Win chances from history (model.js, built from thousands of past rounds by
 // scripts/build_food_club_model.py): how often a pirate at these current odds
 // actually won, split by whether its odds moved up, down or stayed the same since
-// opening. The four chances are then scaled so the arena adds up to 100%.
+// opening, then nudged by each pirate's own record against its odds. The four
+// chances are then scaled so the arena adds up to 100%.
 const mv=p=>{const op=p.op??p.o;return p.o>op?"up":p.o<op?"down":"same"};
 function model(ar){
   const W=window.FC_MODEL&&FC_MODEL.winRate;
-  const raw=ar.map(p=>{const r=W&&W[p.o];return r?r[mv(p)]:1/p.o});
+  const PM=(window.FC_MODEL&&FC_MODEL.pirate)||{};
+  const raw=ar.map(p=>{const r=W&&W[p.o];return (r?r[mv(p)]:1/p.o)*(PM[NAMES.indexOf(p.n)+1]??1)});
   const t=raw.reduce((s,v)=>s+v,0);
   return raw.map(v=>v/t);
 }
