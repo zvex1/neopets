@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Food Club Calculator · Neopets Tools</title>
+<meta name="theme-color" content="#0b5d6b">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NeoTools">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<!-- VOICE everyday tool, a Krawk Island wharf
+     IDEA the Food Club betting slip pinned to the wharf board
+     PICTURE the live slip: big expected profit + outcome bars, beside the five arenas
+     LAYOUT laptop: arenas left, sticky slip right; phone: title, slip, arenas, bets -->
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <div><a class="home" href="../../">← All tools</a>
+  <h1>Food Club Calculator</h1>
+  <p>Enter today's odds, and it picks your 10 best bets and shows how the day is likely to go.</p></div>
+  <a class="cta" href="https://www.neopets.com/pirates/foodclub.phtml?type=bet">Place bets on Neopets</a>
+</div></header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 40px;display:grid;gap:24px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.slip{position:sticky;top:12px}}
+@media(max-width:899px){.slip{order:-1}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.set label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.set input,.set select,.imp input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.imp{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.imp input{flex:1 1 16em}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--sea);background:var(--bg);color:var(--sea);font-weight:500;cursor:pointer}
+.btn:hover{background:var(--card)}
+.btn.solid{background:var(--sea);color:#fff}
+.msg{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.5em}
+.sample{font-size:14px;color:var(--coral);margin:0 0 10px}
+</style>
+<main class="wrap">
+<section>
+  <p class="sample" id="sampleNote">Showing a sample round. Replace it with today's odds.</p>
+  <div class="panel">
+    <div class="set">
+      <div><label for="maxBet">Max bet (NP)</label><input id="maxBet" type="number" min="50" step="2" inputmode="numeric"></div>
+      <div><label for="created">Or account created on</label><input id="created" type="date"></div>
+      <div><label for="nBets">Bets to place</label><select id="nBets"></select></div>
+      <div><label for="minP">Each bet must win at least</label><select id="minP">
+        <option value="0">Any chance (max EV)</option><option value="0.02">2%</option><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.2">20%</option><option value="0.35">35%</option></select></div>
+    </div>
+    <div class="imp">
+      <input id="imp" placeholder="Paste a NeoFoodClub link to import odds" aria-label="NeoFoodClub link">
+      <button class="btn solid" id="impBtn">Import</button>
+      <button class="btn" id="resetBtn">Clear overrides</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </div>
+
+<style>
+.arenas{display:grid;gap:14px;margin-top:16px}
+.arena{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ah{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;background:var(--sand)}
+.ah h2{font:400 24px/1.1 "Pirata One",Georgia,serif;margin:0}
+.book{font-size:14px;color:var(--mute)}
+.row,.hd{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 5.2em 3.6em;gap:8px;align-items:center;padding:6px 14px;position:relative}
+.hd{font-size:13px;color:var(--mute);padding-top:8px;padding-bottom:0}
+.hd span:nth-child(n+2){text-align:right}
+.row input,.row select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;width:100%}
+.row .pp{text-align:right}
+.row .ed{text-align:right;font-size:14px}
+.ed.pos{color:var(--good);font-weight:500}
+.bar{position:absolute;left:14px;bottom:2px;height:3px;border-radius:2px;background:var(--sea);opacity:.55;transition:width .25s}
+.row.pick .bar{background:var(--coral);opacity:1}
+</style>
+  <div class="arenas" id="arenas"></div>
+</section>
+
+<style>
+.slip{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:18px;box-shadow:6px 6px 0 var(--sand)}
+.slip h2{font:400 26px/1.1 "Pirata One",Georgia,serif;margin:0 0 6px}
+.big{font-weight:700;font-size:clamp(40px,7vw,60px);line-height:1;letter-spacing:-.02em;color:var(--good)}
+.big.neg{color:var(--coral)}
+.sub{color:var(--mute);margin:6px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mute)}
+.dist{display:grid;gap:8px;margin-bottom:6px}
+.dr{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
+.dr .tr{height:14px;background:var(--card);border-radius:7px;overflow:hidden}
+.dr .tr i{display:block;height:100%;border-radius:7px;background:var(--sea);transition:width .25s}
+.dr.l .tr i{background:var(--coral)}
+.dr span:last-child{text-align:right}
+@media(max-width:420px){.dr{grid-template-columns:8em minmax(0,1fr) 3.4em}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+th{font-weight:500;font-size:13px;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:6px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right}
+.chip{display:inline-block;background:var(--sand);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:14px;white-space:nowrap}
+.chip small{color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{color:var(--mute);padding:14px 0}
+textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+<aside class="slip" aria-live="polite">
+  <h2>Today's slip</h2>
+  <div class="big num" id="ev">+0 NP</div>
+  <p class="sub" id="evSub"></p>
+  <div class="stats">
+    <div class="stat"><b class="num" id="pProfit">0%</b><span>chance you profit</span></div>
+    <div class="stat"><b class="num" id="pBust">0%</b><span>chance every bet loses</span></div>
+  </div>
+  <div class="dist" id="dist"></div>
+  <div class="scroll"><table class="stack" id="bets"><thead><tr><th>#</th><th>Picks</th><th class="r">Odds</th><th class="r">Win</th><th class="r">Bet</th><th class="r">Exp. profit</th></tr></thead><tbody></tbody></table></div>
+  <div class="acts"><button class="btn solid" id="copyBtn">Copy bets</button></div>
+  <div id="copyBox"></div>
+</aside>
+</main>
+
+<style>
+.how{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+.how details{border-top:1px solid var(--line);padding-top:12px}
+.how summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.how li{margin-bottom:6px;max-width:75ch}
+</style>
+<section class="how"><details>
+  <summary>How the math works</summary>
+  <ul>
+    <li><b>Win %</b> is an estimate. By default it takes 1 ÷ odds for each pirate and scales the arena so the four add up to 100%. That's a rough guess, not a real model. If you have better numbers (from NeoFoodClub's probabilities, for example), type them into the Win % boxes. Pirates you leave blank share whatever chance is left over.</li>
+    <li><b>Edge</b> is Win % × odds. Anything over 1.00× pays back more than it costs on average.</li>
+    <li><b>Book</b> is the sum of 1 ÷ odds for an arena. Under 100% means the odds there are generous, so the arena leans in your favor.</li>
+    <li>It scores all 3,124 possible bets, from single pirates up to one pick in each of the 5 arenas. It keeps the ones with positive expected profit that clear your minimum win chance, then takes the top ones by expected NP.</li>
+    <li>Each bet is your max bet, except when it would win more than the 1,000,000 NP cap. Then it's cut to the smallest stake that still wins the full 1M.</li>
+    <li>Max bet is 50 + 2 × account age in days. The betting page shows yours too.</li>
+    <li>Arenas are treated as independent. The outcome bars come from all 1,024 ways the five arenas can finish.</li>
+  </ul>
+</details></section>
+
+<datalist id="pl"></datalist>
+
+<script>
+{
+const NAMES=["Dan","Sproggie","Orvinn","Lucky","Edmund","Peg Leg","Bonnie","Puffo","Stuff","Squire","Crossblades","Stripey","Ned","Fairfax","Gooblah","Franchisco","Federismo","Blackbeard","Buck","Tailhook"];
+const ARENAS=["Shipwreck","Lagoon","Treasure Island","Hidden Cove","Harpoon Harry's"];
+const SAMPLE=[[["Dan",2],["Puffo",5],["Stuff",8],["Ned",13]],[["Sproggie",3],["Bonnie",4],["Fairfax",6],["Blackbeard",9]],[["Orvinn",2],["Squire",6],["Gooblah",7],["Buck",11]],[["Lucky",4],["Crossblades",3],["Franchisco",5],["Tailhook",8]],[["Edmund",2],["Peg Leg",4],["Stripey",10],["Federismo",13]]];
+const KEY="fc-calc-v1";
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const pc=(p,d)=>(p*100).toFixed(d??0)+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const fresh=()=>({maxBet:8230,n:10,minP:0.05,sample:true,arenas:SAMPLE.map(a=>a.map(([n,o])=>({n,o,p:null})))});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null}
+if(!S||!Array.isArray(S.arenas)||S.arenas.length!==5)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+$("pl").innerHTML=NAMES.map(n=>`<option value="${n}">`).join("");
+$("nBets").innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+const oddsOpts=Array.from({length:12},(_,i)=>i+2);
+
+function buildArenas(){
+  $("arenas").innerHTML=S.arenas.map((ar,a)=>`<div class="arena"><div class="ah"><h2>${ARENAS[a]}</h2><span class="book num" id="bk${a}"></span></div>
+  <div class="hd"><span>Pirate</span><span>Odds</span><span>Win %</span><span>Edge</span></div>
+  ${ar.map((p,i)=>`<div class="row" id="r${a}_${i}">
+    <input class="nm" list="pl" id="n${a}_${i}" value="${esc(p.n)}" aria-label="${ARENAS[a]} pirate ${i+1}">
+    <select id="o${a}_${i}" aria-label="Odds">${oddsOpts.map(o=>`<option value="${o}"${o===p.o?" selected":""}>${o}:1</option>`).join("")}</select>
+    <input class="pp" id="p${a}_${i}" inputmode="decimal" value="${p.p==null?"":p.p}" aria-label="Win chance override, percent">
+    <span class="ed num" id="e${a}_${i}"></span><i class="bar" id="b${a}_${i}"></i></div>`).join("")}</div>`).join("");
+  $("maxBet").value=S.maxBet;$("nBets").value=S.n;$("minP").value=String(S.minP);
+  $("sampleNote").hidden=!S.sample;
+}
+
+function probs(ar){
+  const inv=ar.map(p=>1/p.o);
+  const ov=ar.map(p=>p.p==null||p.p===""||isNaN(+p.p)?null:Math.max(0,Math.min(100,+p.p))/100);
+  const sumO=ov.reduce((s,v)=>s+(v??0),0);
+  const restInv=ar.reduce((s,p,i)=>s+(ov[i]==null?inv[i]:0),0);
+  let P=ar.map((p,i)=>ov[i]!=null?ov[i]:(restInv>0?Math.max(0,1-sumO)*inv[i]/restInv:0));
+  const t=P.reduce((s,v)=>s+v,0);
+  if(t>1.0001||(restInv===0&&t>0))P=P.map(v=>v/t);
+  return P;
+}
+
+function compute(){
+  const P=S.arenas.map(probs),O=S.arenas.map(ar=>ar.map(p=>p.o));
+  const maxBet=Math.max(50,Math.floor(+S.maxBet||50)),minP=+S.minP||0;
+  const all=[];
+  for(let k=1;k<3125;k++){
+    let x=k,odds=1,p=1;const pick=[];
+    for(let a=0;a<5;a++){const c=x%5-1;x=(x-(x%5))/5;pick.push(c);if(c>=0){odds*=O[a][c];p*=P[a][c];}}
+    if(p<=0||p<minP)continue;
+    const amt=Math.min(maxBet,Math.ceil(1e6/odds)),pay=Math.min(odds*amt,1e6),ev=p*pay-amt;
+    if(ev>0)all.push({pick,odds,p,amt,pay,ev});
+  }
+  all.sort((a,b)=>b.ev-a.ev);
+  const bets=all.slice(0,S.n);
+  const cost=bets.reduce((s,b)=>s+b.amt,0),evSum=bets.reduce((s,b)=>s+b.ev,0);
+  let pProfit=0,pBust=0;const bk=[0,0,0,0,0];
+  for(let w=0;w<1024;w++){
+    let y=w,pr=1;const win=[];
+    for(let a=0;a<5;a++){const c=y%4;y=(y-c)/4;win.push(c);pr*=P[a][c];}
+    if(!pr)continue;
+    let ret=0;for(const b of bets)if(b.pick.every((c,a)=>c<0||c===win[a]))ret+=b.pay;
+    const net=ret-cost;
+    if(net>0)pProfit+=pr;
+    if(ret===0){pBust+=pr;bk[0]+=pr}else if(net<=0)bk[1]+=pr;else if(net<=cost)bk[2]+=pr;else if(net<=3*cost)bk[3]+=pr;else bk[4]+=pr;
+  }
+  renderArenas(P,bets);
+  renderSlip(bets,cost,evSum,pProfit,pBust,bk);
+  lastBets=bets;
+}
+let lastBets=[];
+
+function renderArenas(P,bets){
+  S.arenas.forEach((ar,a)=>{
+    const book=ar.reduce((s,p)=>s+1/p.o,0);
+    $("bk"+a).textContent="Book "+pc(book);
+    ar.forEach((p,i)=>{
+      const edge=P[a][i]*p.o;
+      const e=$(`e${a}_${i}`);e.textContent=edge.toFixed(2)+"×";e.className="ed num"+(edge>1?" pos":"");
+      $(`p${a}_${i}`).placeholder=(P[a][i]*100).toFixed(1);
+      $(`b${a}_${i}`).style.width=`calc(${(P[a][i]*100).toFixed(1)}% - ${(P[a][i]*28).toFixed(1)}px)`;
+      $(`r${a}_${i}`).classList.toggle("pick",bets.some(b=>b.pick[a]===i));
+    });
+  });
+}
+
+function pickChips(b){
+  return b.pick.map((c,a)=>c<0?"":`<span class="chip">${esc(S.arenas[a][c].n)} <small>${ARENAS[a].split(" ")[0]}</small></span>`).join("");
+}
+
+function renderSlip(bets,cost,evSum,pProfit,pBust,bk){
+  const ev=$("ev");ev.textContent=(evSum>=0?"+":"−")+fmt(Math.abs(evSum))+" NP";ev.classList.toggle("neg",evSum<0);
+  $("evSub").textContent=bets.length?`expected profit on ${fmt(cost)} NP staked, about ${pc(cost?evSum/cost:0)} back on top of your stake`:"";
+  $("pProfit").textContent=pc(pProfit,pProfit>0&&pProfit<0.01?1:0);
+  $("pBust").textContent=pc(pBust,pBust>0&&pBust<0.01?1:0);
+  const L=[["Every bet loses",bk[0],1],["Lose some",bk[1],1],["Profit up to 1×",bk[2],0],["Profit 1–3×",bk[3],0],["Profit over 3×",bk[4],0]];
+  $("dist").innerHTML=bets.length?L.map(([t,p,l])=>`<div class="dr${l?" l":""}"><span>${t}</span><span class="tr"><i style="width:${(p*100).toFixed(1)}%"></i></span><span class="num">${pc(p,p>0&&p<0.01?1:0)}</span></div>`).join(""):"";
+  $("bets").tBodies[0].innerHTML=bets.length?bets.map((b,i)=>`<tr><td data-l="Bet">${i+1}</td><td data-l="Picks">${pickChips(b)}</td><td class="r num" data-l="Odds">${fmt(b.odds)}:1</td><td class="r num" data-l="Win">${pc(b.p,b.p<0.1?1:0)}</td><td class="r num" data-l="Bet">${fmt(b.amt)}</td><td class="r num" data-l="Exp. profit">+${fmt(b.ev)}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">No bets with positive expected profit clear that minimum win chance. Try a lower one.</td></tr>`;
+}
+
+function onChange(e){
+  const id=e.target.id,m=id.match(/^([nop])(\d)_(\d)$/);
+  if(m){const p=S.arenas[+m[2]][+m[3]];
+    if(m[1]==="n")p.n=e.target.value;
+    else if(m[1]==="o")p.o=+e.target.value;
+    else{const v=e.target.value.trim().replace("%","");p.p=v===""||isNaN(+v)?null:+v;}
+    if(m[1]!=="n")S.sample=false;
+  }else if(id==="maxBet"){S.maxBet=+e.target.value||50;$("created").value="";}
+  else if(id==="nBets")S.n=+e.target.value;
+  else if(id==="minP")S.minP=+e.target.value;
+  else return;
+  $("sampleNote").hidden=!S.sample;
+  save();compute();
+}
+document.addEventListener("input",onChange);
+document.addEventListener("change",e=>{if(e.target.tagName==="SELECT")onChange(e)});
+
+$("created").addEventListener("change",e=>{
+  const v=e.target.value;if(!v)return;
+  const [y,mo,d]=v.split("-").map(Number);const c=new Date(y,mo-1,d);
+  const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  const days=Math.max(0,Math.round((today-c)/864e5));
+  S.maxBet=50+2*days;$("maxBet").value=S.maxBet;
+  $("msg").textContent=`${fmt(days)} days old → max bet ${fmt(S.maxBet)} NP`;
+  save();compute();
+});
+
+function grab(s,key){
+  const m=s.match(new RegExp("[#&?]"+key+"=([^&]*)"));
+  if(!m)return null;
+  try{return JSON.parse(m[1])}catch(e){return null}
+}
+$("impBtn").addEventListener("click",()=>{
+  let s=$("imp").value.trim();
+  try{s=decodeURIComponent(s)}catch(e){}
+  const pir=grab(s,"pirates"),odds=grab(s,"currentOdds")||grab(s,"openingOdds");
+  const ok=Array.isArray(pir)&&pir.length===5&&pir.every(a=>Array.isArray(a)&&a.length===4)&&Array.isArray(odds)&&odds.length===5;
+  if(!ok){$("msg").textContent="Couldn't find pirates and odds in that link. You can still type the odds in below.";return}
+  S.arenas=pir.map((ar,a)=>{const od=odds[a].length===5?odds[a].slice(1):odds[a];
+    return ar.map((id,i)=>({n:NAMES[id-1]||("Pirate "+id),o:Math.max(2,Math.min(13,Math.round(+od[i])||2)),p:null}))});
+  const r=s.match(/round=(\d+)/);
+  S.sample=false;save();buildArenas();compute();
+  $("msg").textContent="Imported"+(r?` round ${r[1]}`:"")+". Check the odds against the betting page before you bet.";
+});
+$("resetBtn").addEventListener("click",()=>{S.arenas.forEach(ar=>ar.forEach(p=>p.p=null));save();buildArenas();compute();$("msg").textContent="Win % overrides cleared."});
+
+$("copyBtn").addEventListener("click",async()=>{
+  const txt=lastBets.map((b,i)=>`Bet ${i+1}: `+b.pick.map((c,a)=>c<0?null:`${ARENAS[a]}: ${S.arenas[a][c].n}`).filter(Boolean).join(", ")+` — ${fmt(b.amt)} NP at ${fmt(b.odds)}:1`).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("copyBtn").textContent="Copied";setTimeout(()=>$("copyBtn").textContent="Copy bets",1500)}
+  catch(e){$("copyBox").innerHTML=`<textarea readonly aria-label="Bets to copy"></textarea>`;const ta=$("copyBox").firstChild;ta.value=txt;ta.select();}
+});
+
+buildArenas();compute();
+}
+</script>
+<script src="../../assets/pwa.js"></script>
+</body>
+</html>

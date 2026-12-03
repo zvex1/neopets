@@ -1,0 +1,20 @@
+/* Shared theme for every Neopets tool page. Krawk Island palette: white / deep lagoon at night,
+   lagoon band, coral accent, sand support. Type: Pirata One for display, Rubik for text. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061b21);--ink:light-dark(#12232a,#e6f2f1);--mute:light-dark(#4f6369,#9db6ba);--sea:light-dark(#0b5d6b,#0d6878);--coral:light-dark(#d93d25,#ff6a50);--sand:light-dark(#f7e4b9,#2c2617);--card:light-dark(#f3f8f8,#0b2830);--line:light-dark(#cfdfe0,#1c4550);--good:light-dark(#0b7a55,#4fd1a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* App bar shared by all pages */
+.top{background:var(--sea);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 26px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.top h1{font:400 clamp(36px,6vw,52px)/1.05 "Pirata One",Georgia,serif;margin:0;letter-spacing:.01em}
+.top p{margin:4px 0 0;color:#d6eef0;max-width:60ch}
+.top a.cta{color:#fff;background:var(--coral);padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:500;white-space:nowrap}
+.top .home{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#d6eef0;text-decoration:none;font-size:15px;margin-bottom:2px}
+.top .home:hover{color:#fff;text-decoration:underline}
