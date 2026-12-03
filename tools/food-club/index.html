@@ -103,13 +103,21 @@
 .stat{background:var(--sand);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .stat b{display:block;font:400 28px/1.1 var(--display)}
 .stat span{font-size:14px;color:var(--mute)}
-.dist{display:grid;gap:8px;margin-bottom:6px}
-.dr{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
-.dr .tr{height:16px;background:var(--bg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.dist{margin-bottom:6px}
+.dh,.dr{display:grid;grid-template-columns:6.2em 3.6em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:14px}
+.dh{color:var(--mute);font-size:12px;font-weight:800;padding:0 4px 4px;border-bottom:2px solid var(--line)}
+.dh span:nth-child(2),.dh span:last-child,.dr span:nth-child(2),.dr .cu{text-align:right}
+.dl{max-height:24em;overflow-y:auto;padding:2px 4px}
+.dr{padding:5px 0;border-bottom:1px dashed var(--line)}
+.dr:last-child{border-bottom:0}
+.dr>span:first-child{font-weight:800;line-height:1.15}
+.dr small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.dr .tr{height:14px;background:var(--bg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
 .dr .tr i{display:block;height:100%;background:var(--good);transition:width .25s}
 .dr.l .tr i{background:var(--coral)}
-.dr span:last-child{text-align:right}
-@media(max-width:420px){.dr{grid-template-columns:8em minmax(0,1fr) 3.4em}}
+.dr .cu{color:var(--mute)}
+.dn{font-size:12px;color:var(--mute);margin:6px 4px 0}
+@media(max-width:420px){.dh,.dr{grid-template-columns:5.6em 3.4em minmax(0,1fr) 3.9em;gap:7px}}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
 th{font-weight:800;font-size:13px;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:6px}
@@ -236,7 +244,7 @@ function compute(){
   all.sort((a,b)=>Math.abs(b.ev-a.ev)>1e-6?b.ev-a.ev:b.p-a.p);
   const bets=all.slice(0,S.n);
   const cost=bets.reduce((s,b)=>s+b.amt,0),evSum=bets.reduce((s,b)=>s+b.ev,0);
-  let pProfit=0,pBust=0;const bk=[0,0,0,0,0];
+  let pProfit=0,pBust=0;const out=new Map();
   for(let w=0;w<1024;w++){
     let y=w,pr=1;const win=[];
     for(let a=0;a<5;a++){const c=y%4;y=(y-c)/4;win.push(c);pr*=P[a][c];}
@@ -244,10 +252,11 @@ function compute(){
     let ret=0;for(const b of bets)if(b.pick.every((c,a)=>c<0||c===win[a]))ret+=b.pay;
     const net=ret-cost;
     if(net>0)pProfit+=pr;
-    if(ret===0){pBust+=pr;bk[0]+=pr}else if(net<=0)bk[1]+=pr;else if(net<=cost)bk[2]+=pr;else if(net<=3*cost)bk[3]+=pr;else bk[4]+=pr;
+    if(ret===0)pBust+=pr;
+    const k=Math.round(net);out.set(k,(out.get(k)||0)+pr);
   }
   renderArenas(P,bets);
-  renderSlip(bets,cost,evSum,pProfit,pBust,bk);
+  renderSlip(bets,cost,evSum,pProfit,pBust,out);
   lastBets=bets;
 }
 let lastBets=[];
@@ -272,13 +281,19 @@ function pickChips(b){
   return b.pick.map((c,a)=>c<0?"":`<span class="chip">${esc(S.arenas[a][c].n)} <small>${ARENAS[a].split(" ")[0]}</small></span>`).join("");
 }
 
-function renderSlip(bets,cost,evSum,pProfit,pBust,bk){
+function renderSlip(bets,cost,evSum,pProfit,pBust,out){
   const roi=cost?evSum/cost:0;const ev=$("ev");ev.textContent=(roi>=0?"+":"−")+(Math.abs(roi)*100).toFixed(1)+"%";ev.classList.toggle("neg",evSum<0);
   $("evSub").textContent=bets.length?`expected ROI across all ${bets.length} bets (${evSum>=0?"+":"−"}${fmt(Math.abs(evSum))} NP on ${fmt(cost)} NP staked)`:"";
   $("pProfit").textContent=pc(pProfit,pProfit>0&&pProfit<0.01?1:0);
   $("pBust").textContent=pc(pBust,pBust>0&&pBust<0.01?1:0);
-  const L=[["ROI −100%",bk[0],1],["ROI −100% to 0%",bk[1],1],["ROI 0 to +100%",bk[2],0],["ROI +100 to +300%",bk[3],0],["ROI over +300%",bk[4],0]];
-  $("dist").innerHTML=bets.length?L.map(([t,p,l])=>`<div class="dr${l?" l":""}"><span>${t}</span><span class="tr"><i style="width:${(p*100).toFixed(1)}%"></i></span><span class="num">${pc(p,p>0&&p<0.01?1:0)}</span></div>`).join(""):"";
+  // Every distinct result the slip can produce (bets that win together are one outcome),
+  // from best to worst, with its chance and the chance of doing at least that well.
+  const rows=[...out].filter(([,p])=>p>1e-7).sort((a,b)=>b[0]-a[0]);
+  let cum=0;
+  const sg=v=>(v>0?"+":v<0?"−":"")+fmt(Math.abs(v));
+  const pct=p=>p>=0.995?"100%":p>=0.1?(p*100).toFixed(0)+"%":p>=0.01?(p*100).toFixed(1)+"%":p>=0.001?(p*100).toFixed(2)+"%":"<0.1%";
+  $("dist").innerHTML=bets.length?`<div class="dh"><span>ROI</span><span>Chance</span><span></span><span title="Chance of this result or better">This or better</span></div><div class="dl">`+rows.map(([net,p])=>{cum+=p;const roi=cost?net/cost*100:0;
+    return `<div class="dr${net<0?" l":""}" title="${sg(net)} NP"><span class="num">${net===-cost?"All lose":sg(Math.round(roi))+"%"}<small>${sg(net)} NP</small></span><span class="num">${pct(p)}</span><span class="tr"><i style="width:max(3px,${(p*100).toFixed(2)}%)"></i></span><span class="num cu">${pct(cum)}</span></div>`}).join("")+`</div><p class="dn">${rows.length} possible results. Bars are to scale (full width = 100%).</p>`:"";
   $("bets").tBodies[0].innerHTML=bets.length?bets.map((b,i)=>`<tr><td data-l="Bet">${i+1}</td><td data-l="Picks">${pickChips(b)}</td><td class="r num" data-l="Odds">${fmt(b.odds)}:1</td><td class="r num" data-l="Win">${pc(b.p,b.p<0.1?1:0)}</td><td class="r num" data-l="Bet">${fmt(b.amt)}</td><td class="r num" data-l="Exp. ROI">+${(b.ev/b.amt*100).toFixed(1)}%</td></tr>`).join(""):`<tr><td colspan="6" class="empty">No bets with positive expected profit clear that minimum win chance. Try a lower one.</td></tr>`;
 }
 
