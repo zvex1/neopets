@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Food Club Calculator · Neopets Tools</title>
-<meta name="theme-color" content="#0b5d6b">
+<meta name="theme-color" content="#ffad1f">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../assets/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="NeoTools">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/base.css">
 <!-- VOICE everyday tool, a Krawk Island wharf
      IDEA the Food Club betting slip pinned to the wharf board
@@ -32,17 +32,15 @@
 .wrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 40px;display:grid;gap:24px}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.slip{position:sticky;top:12px}}
 @media(max-width:899px){.slip{order:-1}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 5px 0 var(--shadow)}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
-.set label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
-.set input,.set select,.imp input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.set label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;font-weight:800}
+.set input,.set select,.imp input{width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
 .imp{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .imp input{flex:1 1 16em}
-.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--sea);background:var(--bg);color:var(--sea);font-weight:500;cursor:pointer}
-.btn:hover{background:var(--card)}
-.btn.solid{background:var(--sea);color:#fff}
 .msg{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.5em}
-.sample{font-size:14px;color:var(--coral);margin:0 0 10px}
+.sample{display:inline-block;font-size:14px;font-weight:800;color:#fff;background:var(--coral);border:2px solid var(--line);border-radius:999px;padding:2px 12px;margin:0 0 12px}
+.sample[hidden]{display:none}
 </style>
 <main class="wrap">
 <section>
@@ -65,66 +63,66 @@
 
 <style>
 .arenas{display:grid;gap:14px;margin-top:16px}
-.arena{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ah{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;background:var(--sand)}
-.ah h2{font:400 24px/1.1 "Pirata One",Georgia,serif;margin:0}
+.arena{border:3px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 5px 0 var(--shadow)}
+.ah{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;background:var(--sand);border-bottom:3px solid var(--line)}
+.ah h2{font:400 26px/1.1 var(--display);margin:0;letter-spacing:.01em}
 .book{font-size:14px;color:var(--mute)}
 .row,.hd{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 5.2em 4.6em;gap:8px;align-items:center;padding:6px 14px;position:relative}
 .hd{font-size:13px;color:var(--mute);padding-top:8px;padding-bottom:0}
 .hd span:nth-child(n+2){text-align:right}
-.row input,.row select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;width:100%}
+.row input,.row select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 8px;width:100%}
 .row .pp{text-align:right}
 @media(max-width:480px){.row,.hd{grid-template-columns:minmax(0,1fr) 4.2em 3.9em 4.3em;gap:6px;padding-inline:10px}.row input,.row select{padding:6px}.bar{left:10px}}
 .row .ed{text-align:right;font-size:14px;line-height:1.25}
-.ed b{display:block;font-weight:500;color:var(--ink)}
+.ed b{display:block;font-weight:800;color:var(--ink)}
 .ed small{font-size:13px;color:var(--mute)}
-.ed.pos small{color:var(--good);font-weight:500}
-.ed.pos{color:var(--good);font-weight:500}
-.bar{position:absolute;left:14px;bottom:2px;height:3px;border-radius:2px;background:var(--sea);opacity:.55;transition:width .25s}
+.ed.pos small{color:var(--good);font-weight:800}
+.ed.pos{color:var(--good);font-weight:800}
+.bar{position:absolute;left:14px;bottom:1px;height:4px;border-radius:2px;background:var(--sea);opacity:.5;transition:width .25s}
 .row.pick .bar{background:var(--coral);opacity:1}
 </style>
   <div class="arenas" id="arenas"></div>
 </section>
 
 <style>
-.slip{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:18px;box-shadow:6px 6px 0 var(--sand)}
-.slip h2{font:400 26px/1.1 "Pirata One",Georgia,serif;margin:0 0 6px}
-.big{font-weight:700;font-size:clamp(40px,7vw,60px);line-height:1;letter-spacing:-.02em;color:var(--good)}
+.slip{background:var(--card);border:4px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 7px 0 var(--shadow)}
+.slip h2{font:400 30px/1.1 var(--display);margin:0 0 6px;color:var(--coral)}
+.big{font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;letter-spacing:-.02em;color:var(--good)}
 .big.neg{color:var(--coral)}
 .sub{color:var(--mute);margin:6px 0 14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin-bottom:16px}
-.stat{background:var(--card);border-radius:10px;padding:10px 12px}
-.stat b{display:block;font-size:24px;line-height:1.1}
+.stat{background:var(--sand);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:400 28px/1.1 var(--display)}
 .stat span{font-size:14px;color:var(--mute)}
 .dist{display:grid;gap:8px;margin-bottom:6px}
 .dr{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
-.dr .tr{height:14px;background:var(--card);border-radius:7px;overflow:hidden}
-.dr .tr i{display:block;height:100%;border-radius:7px;background:var(--sea);transition:width .25s}
+.dr .tr{height:16px;background:var(--bg);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.dr .tr i{display:block;height:100%;background:var(--good);transition:width .25s}
 .dr.l .tr i{background:var(--coral)}
 .dr span:last-child{text-align:right}
 @media(max-width:420px){.dr{grid-template-columns:8em minmax(0,1fr) 3.4em}}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
-th{font-weight:500;font-size:13px;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:6px}
+th{font-weight:800;font-size:13px;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:6px}
 td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th.r,td.r{text-align:right}
-.chip{display:inline-block;background:var(--sand);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:14px;white-space:nowrap}
+.chip{display:inline-block;background:var(--sand);border:1.5px solid var(--line);border-radius:999px;padding:1px 7px;margin:2px 4px 2px 0;font-size:14px;white-space:nowrap}
 .chip small{color:var(--mute)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .empty{color:var(--mute);padding:14px 0}
 textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink)}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td[data-l=Picks]{flex-wrap:wrap;justify-content:flex-end}.stack td[data-l=Picks]::before{flex:1 0 auto}}
 </style>
 <aside class="slip" aria-live="polite">
   <h2>Today's slip</h2>
-  <div class="big num" id="ev">+0 NP</div>
+  <div class="big num" id="ev">+0%</div>
   <p class="sub" id="evSub"></p>
   <div class="stats">
     <div class="stat"><b class="num" id="pProfit">0%</b><span>chance you profit</span></div>
     <div class="stat"><b class="num" id="pBust">0%</b><span>chance every bet loses</span></div>
   </div>
   <div class="dist" id="dist"></div>
-  <div class="scroll"><table class="stack" id="bets"><thead><tr><th>#</th><th>Picks</th><th class="r">Odds</th><th class="r">Win</th><th class="r">Bet</th><th class="r">Exp. profit</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="bets"><thead><tr><th>#</th><th>Picks</th><th class="r">Odds</th><th class="r">Win</th><th class="r">Bet</th><th class="r">Exp. ROI</th></tr></thead><tbody></tbody></table></div>
   <div class="acts"><button class="btn solid" id="copyBtn">Copy bets</button></div>
   <div id="copyBox"></div>
 </aside>
@@ -132,8 +130,8 @@ textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,mo
 
 <style>
 .how{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 48px}
-.how details{border-top:1px solid var(--line);padding-top:12px}
-.how summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.how details{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 18px;box-shadow:0 5px 0 var(--shadow)}
+.how summary{cursor:pointer;font:400 22px/1.2 var(--display);min-height:44px;display:flex;align-items:center}
 .how li{margin-bottom:6px;max-width:75ch}
 </style>
 <section class="how"><details>
@@ -248,13 +246,13 @@ function pickChips(b){
 }
 
 function renderSlip(bets,cost,evSum,pProfit,pBust,bk){
-  const ev=$("ev");ev.textContent=(evSum>=0?"+":"−")+fmt(Math.abs(evSum))+" NP";ev.classList.toggle("neg",evSum<0);
-  $("evSub").textContent=bets.length?`expected profit on ${fmt(cost)} NP staked, about ${pc(cost?evSum/cost:0)} back on top of your stake`:"";
+  const roi=cost?evSum/cost:0;const ev=$("ev");ev.textContent=(roi>=0?"+":"−")+(Math.abs(roi)*100).toFixed(1)+"%";ev.classList.toggle("neg",evSum<0);
+  $("evSub").textContent=bets.length?`expected ROI across all ${bets.length} bets (${evSum>=0?"+":"−"}${fmt(Math.abs(evSum))} NP on ${fmt(cost)} NP staked)`:"";
   $("pProfit").textContent=pc(pProfit,pProfit>0&&pProfit<0.01?1:0);
   $("pBust").textContent=pc(pBust,pBust>0&&pBust<0.01?1:0);
-  const L=[["Every bet loses",bk[0],1],["Lose some",bk[1],1],["Profit up to 1×",bk[2],0],["Profit 1–3×",bk[3],0],["Profit over 3×",bk[4],0]];
+  const L=[["ROI −100%",bk[0],1],["ROI −100% to 0%",bk[1],1],["ROI 0 to +100%",bk[2],0],["ROI +100 to +300%",bk[3],0],["ROI over +300%",bk[4],0]];
   $("dist").innerHTML=bets.length?L.map(([t,p,l])=>`<div class="dr${l?" l":""}"><span>${t}</span><span class="tr"><i style="width:${(p*100).toFixed(1)}%"></i></span><span class="num">${pc(p,p>0&&p<0.01?1:0)}</span></div>`).join(""):"";
-  $("bets").tBodies[0].innerHTML=bets.length?bets.map((b,i)=>`<tr><td data-l="Bet">${i+1}</td><td data-l="Picks">${pickChips(b)}</td><td class="r num" data-l="Odds">${fmt(b.odds)}:1</td><td class="r num" data-l="Win">${pc(b.p,b.p<0.1?1:0)}</td><td class="r num" data-l="Bet">${fmt(b.amt)}</td><td class="r num" data-l="Exp. profit">+${fmt(b.ev)}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">No bets with positive expected profit clear that minimum win chance. Try a lower one.</td></tr>`;
+  $("bets").tBodies[0].innerHTML=bets.length?bets.map((b,i)=>`<tr><td data-l="Bet">${i+1}</td><td data-l="Picks">${pickChips(b)}</td><td class="r num" data-l="Odds">${fmt(b.odds)}:1</td><td class="r num" data-l="Win">${pc(b.p,b.p<0.1?1:0)}</td><td class="r num" data-l="Bet">${fmt(b.amt)}</td><td class="r num" data-l="Exp. ROI">+${(b.ev/b.amt*100).toFixed(1)}%</td></tr>`).join(""):`<tr><td colspan="6" class="empty">No bets with positive expected profit clear that minimum win chance. Try a lower one.</td></tr>`;
 }
 
 function onChange(e){
