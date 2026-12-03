@@ -1,6 +1,6 @@
 // Offline support. Pages load network-first so updates show up right away;
 // static assets come from cache; Google Fonts are cached once fetched.
-const VERSION = "v7";
+const VERSION = "v8";
 const CACHE = `neotools-${VERSION}`;
 const PRECACHE = [
   "./",
@@ -12,6 +12,7 @@ const PRECACHE = [
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "tools/food-club/",
+  "tools/food-club/model.js",
 ];
 
 self.addEventListener("install", (e) => {

@@ -76,6 +76,11 @@
 .hd span:nth-child(n+2){text-align:right}
 .row input,.row select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 8px;width:100%}
 .row .pp{text-align:right}
+.oc{display:grid;gap:2px}
+.mv{font-size:12px;line-height:1.1;text-align:center;color:var(--mute)}
+.mv:empty{display:none}
+.mv.up{color:var(--good)}
+.mv.down{color:var(--coral)}
 @media(max-width:480px){.row,.hd{grid-template-columns:minmax(0,1fr) 4.2em 3.9em 4.3em;gap:6px;padding-inline:10px}.row input,.row select{padding:6px}.bar{left:10px}}
 .row .ed{text-align:right;font-size:14px;line-height:1.25}
 .ed b{display:block;font-weight:800;color:var(--ink)}
@@ -141,7 +146,7 @@ textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,mo
 <section class="how"><details>
   <summary>How the math works</summary>
   <ul>
-    <li><b>Win %</b> comes from the listed odds. Neopets rounds odds to whole numbers and never shows less than 2:1, so the favourite's odds are usually too generous while the others are about right. So each non-favourite gets 1 ÷ odds (a 6:1 pirate wins about 1 in 6), and the favourite gets the rest. Example: an arena at 2:1, 6:1, 13:1, 13:1 gives the favourite 1 − 1/6 − 1/13 − 1/13 ≈ 67.9%, against the 50% its 2:1 odds imply, so betting it returns about +36%. If you have better numbers, type them into the Win % boxes. Pirates you leave blank share whatever chance is left.</li>
+    <li><b>Win %</b> comes from history. Across thousands of past rounds (NeoFoodClub's records), it looks up how often a pirate at these odds actually won, split by whether its odds went up ▲, down ▼ or stayed the same since opening, then scales the arena to 100%. Listed odds are often wrong in a consistent way: pirates stuck at 13:1 since opening win only about 4% of the time instead of 7.7%, while pirates whose odds drifted up win more than their new odds suggest, and ones whose odds dropped win less. Tested on past rounds it never saw, this predicts winners better than reading the odds at face value. If you have better numbers, type them into the Win % boxes. Pirates you leave blank share whatever chance is left.</li>
     <li><b>Fair odds</b> are 1 ÷ Win %: the payout at which a bet breaks even. When the listed odds are higher than the fair odds, the pirate is worth backing.</li>
     <li><b>Edge</b> is Win % × odds, the same as listed odds ÷ fair odds. Anything over 1.00× pays back more than it costs on average.</li>
     <li><b>Book</b> is the sum of 1 ÷ odds for an arena. Under 100% means the odds there are generous, so the arena leans in your favor.</li>
@@ -153,6 +158,7 @@ textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,mo
 </details></section>
 
 <datalist id="pl"></datalist>
+<script src="model.js"></script>
 
 <script>
 {
@@ -180,28 +186,23 @@ function buildArenas(){
   <div class="hd"><span>Pirate</span><span>Odds</span><span>Win %</span><span title="Fair odds = 1 ÷ win chance. Edge = listed ÷ fair.">Fair · edge</span></div>
   ${ar.map((p,i)=>`<div class="row" id="r${a}_${i}">
     <input class="nm" list="pl" id="n${a}_${i}" value="${esc(p.n)}" aria-label="${ARENAS[a]} pirate ${i+1}">
-    <select id="o${a}_${i}" aria-label="Odds">${oddsOpts.map(o=>`<option value="${o}"${o===p.o?" selected":""}>${o}:1</option>`).join("")}</select>
+    <span class="oc"><select id="o${a}_${i}" aria-label="Odds">${oddsOpts.map(o=>`<option value="${o}"${o===p.o?" selected":""}>${o}:1</option>`).join("")}</select><small class="mv" id="m${a}_${i}"></small></span>
     <input class="pp" id="p${a}_${i}" inputmode="decimal" value="${p.p==null?"":p.p}" aria-label="Win chance override, percent">
     <span class="ed num" id="e${a}_${i}"></span><i class="bar" id="b${a}_${i}"></i></div>`).join("")}</div>`).join("");
   $("maxBet").value=S.maxBet;$("nBets").value=S.n;$("minP").value=String(S.minP);
   $("sampleNote").hidden=!S.sample;
 }
 
-// Win chances from the listed odds alone (the "rounding edge" method):
-// Neopets rounds odds to whole numbers and never shows less than 2:1, so the
-// favourite's odds are inflated while the others are roughly honest. Each
-// non-favourite gets 1 ÷ odds; the favourite (lowest odds, ties split evenly)
-// gets whatever chance is left. If the others already add up to 100% or more,
-// fall back to scaling 1 ÷ odds so the arena adds up to 100%.
+// Win chances from history (model.js, built from thousands of past rounds by
+// scripts/build_food_club_model.py): how often a pirate at these current odds
+// actually won, split by whether its odds moved up, down or stayed the same since
+// opening. The four chances are then scaled so the arena adds up to 100%.
+const mv=p=>{const op=p.op??p.o;return p.o>op?"up":p.o<op?"down":"same"};
 function model(ar){
-  const inv=ar.map(p=>1/p.o);
-  const lo=Math.min(...ar.map(p=>p.o));
-  const fav=ar.map(p=>p.o===lo);
-  const nFav=fav.filter(Boolean).length;
-  const others=inv.reduce((s,v,i)=>s+(fav[i]?0:v),0);
-  if(others<1)return inv.map((v,i)=>fav[i]?(1-others)/nFav:v);
-  const t=inv.reduce((s,v)=>s+v,0);
-  return inv.map(v=>v/t);
+  const W=window.FC_MODEL&&FC_MODEL.winRate;
+  const raw=ar.map(p=>{const r=W&&W[p.o];return r?r[mv(p)]:1/p.o});
+  const t=raw.reduce((s,v)=>s+v,0);
+  return raw.map(v=>v/t);
 }
 
 function probs(ar){
@@ -228,7 +229,7 @@ function compute(){
     const amt=Math.min(maxBet,Math.ceil(1e6/odds)),pay=Math.min(odds*amt,1e6),ev=p*pay-amt;
     if(ev>0)all.push({pick,odds,p,amt,pay,ev});
   }
-  // Ties are common (non-favourites all have an edge of exactly 1.00×),
+  // Ties can happen (e.g. two pirates with identical odds and moves),
   // so break them toward the bet that wins more often instead of by enumeration order.
   all.sort((a,b)=>Math.abs(b.ev-a.ev)>1e-6?b.ev-a.ev:b.p-a.p);
   const bets=all.slice(0,S.n);
@@ -255,6 +256,7 @@ function renderArenas(P,bets){
     $("bk"+a).textContent="Book "+pc(book);
     ar.forEach((p,i)=>{
       const edge=P[a][i]*p.o;
+      const m=$(`m${a}_${i}`),d=mv(p);m.textContent=d==="same"?"":`${d==="up"?"▲":"▼"} from ${p.op}`;m.className="mv "+d;
       const e=$(`e${a}_${i}`);const fair=P[a][i]>0?1/P[a][i]:Infinity;
       e.innerHTML=`<b>${isFinite(fair)?(fair<10?fair.toFixed(2):fair.toFixed(1))+":1":"—"}</b><small>${edge.toFixed(2)}×</small>`;e.className="ed num"+(edge>1?" pos":"");
       $(`p${a}_${i}`).placeholder=(P[a][i]*100).toFixed(1);
@@ -282,7 +284,7 @@ function onChange(e){
   const id=e.target.id,m=id.match(/^([nop])(\d)_(\d)$/);
   if(m){const p=S.arenas[+m[2]][+m[3]];
     if(m[1]==="n")p.n=e.target.value;
-    else if(m[1]==="o")p.o=+e.target.value;
+    else if(m[1]==="o"){if(p.op==null)p.op=p.o;p.o=+e.target.value;}
     else{const v=e.target.value.trim().replace("%","");p.p=v===""||isNaN(+v)?null:+v;}
     if(m[1]!=="n")S.sample=false;
   }else if(id==="maxBet"){S.maxBet=+e.target.value||50;$("created").value="";}
@@ -305,6 +307,7 @@ $("created").addEventListener("change",e=>{
   save();compute();
 });
 
+const clampO=v=>Math.max(2,Math.min(13,Math.round(+v)||2));
 function grab(s,key){
   const m=s.match(new RegExp("[#&?]"+key+"=([^&]*)"));
   if(!m)return null;
@@ -313,11 +316,12 @@ function grab(s,key){
 $("impBtn").addEventListener("click",()=>{
   let s=$("imp").value.trim();
   try{s=decodeURIComponent(s)}catch(e){}
-  const pir=grab(s,"pirates"),odds=grab(s,"currentOdds")||grab(s,"openingOdds");
+  const pir=grab(s,"pirates"),opn=grab(s,"openingOdds"),odds=grab(s,"currentOdds")||opn;
   const ok=Array.isArray(pir)&&pir.length===5&&pir.every(a=>Array.isArray(a)&&a.length===4)&&Array.isArray(odds)&&odds.length===5;
   if(!ok){$("msg").textContent="Couldn't find pirates and odds in that link. You can still type the odds in below.";return}
   S.arenas=pir.map((ar,a)=>{const od=odds[a].length===5?odds[a].slice(1):odds[a];
-    return ar.map((id,i)=>({n:NAMES[id-1]||("Pirate "+id),o:Math.max(2,Math.min(13,Math.round(+od[i])||2)),p:null}))});
+    const oo=Array.isArray(opn)&&opn[a]?(opn[a].length===5?opn[a].slice(1):opn[a]):od;
+    return ar.map((id,i)=>({n:NAMES[id-1]||("Pirate "+id),o:clampO(od[i]),op:clampO(oo[i]),p:null}))});
   const r=s.match(/round=(\d+)/);
   S.round=r?+r[1]:null;S.fetched=null;S.sample=false;save();buildArenas();compute();showLive();
   $("msg").textContent="Imported"+(r?` round ${r[1]}`:"")+". Check the odds against the betting page before you bet.";
@@ -343,7 +347,8 @@ async function loadLive(manual){
     const same=S.round===+n&&!S.sample;
     S.arenas=d.pirates.map((ar,a)=>{const od=d.currentOdds[a].length===5?d.currentOdds[a].slice(1):d.currentOdds[a];
       return ar.map((id,i)=>{const prev=same?S.arenas[a][i]:null;
-        return {n:NAMES[id-1]||("Pirate "+id),o:Math.max(2,Math.min(13,Math.round(+od[i])||2)),p:prev&&prev.n===NAMES[id-1]?prev.p:null};});});
+        const oo=Array.isArray(d.openingOdds)&&d.openingOdds[a]?(d.openingOdds[a].length===5?d.openingOdds[a].slice(1):d.openingOdds[a]):od;
+        return {n:NAMES[id-1]||("Pirate "+id),o:clampO(od[i]),op:clampO(oo[i]),p:prev&&prev.n===NAMES[id-1]?prev.p:null};});});
     S.round=+n;S.sample=false;S.fetched=d.lastChange||d.timestamp||null;
     save();buildArenas();compute();showLive();
     if(manual)$("msg").textContent=`Loaded round ${n}${same?" (your Win % entries were kept)":""}.`;

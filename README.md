@@ -26,6 +26,17 @@ manifest.webmanifest    install metadata and icons
 2. Add an entry to `tools.js`.
 3. Add `"tools/<slug>/"` to `PRECACHE` in `sw.js` and bump `VERSION`.
 
+## Food Club model
+
+Win chances come from `tools/food-club/model.js`: historical win rates by current odds and by whether
+the odds moved since opening, built from NeoFoodClub's past rounds. To refresh it with newer rounds:
+
+```
+python3 scripts/build_food_club_model.py
+```
+
+Then bump `VERSION` in `sw.js`.
+
 ## Run locally
 
 ```
