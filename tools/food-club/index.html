@@ -41,10 +41,13 @@
 .msg{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.5em}
 .sample{display:inline-block;font-size:14px;font-weight:800;color:#fff;background:var(--coral);border:2px solid var(--line);border-radius:999px;padding:2px 12px;margin:0 0 12px}
 .sample[hidden]{display:none}
+.live{display:inline-block;font-size:14px;font-weight:800;color:#fff;background:var(--good);border:2px solid var(--line);border-radius:999px;padding:2px 12px;margin:0 0 12px}
+.live[hidden]{display:none}
 </style>
 <main class="wrap">
 <section>
-  <p class="sample" id="sampleNote">Showing a sample round. Replace it with today's odds.</p>
+  <p class="sample" id="sampleNote">Showing a sample round. Load today's round or type in the odds.</p>
+  <p class="live" id="live" hidden></p>
   <div class="panel">
     <div class="set">
       <div><label for="maxBet">Max bet (NP)</label><input id="maxBet" type="number" min="50" step="2" inputmode="numeric"></div>
@@ -56,6 +59,7 @@
     <div class="imp">
       <input id="imp" placeholder="Paste a NeoFoodClub link to import odds" aria-label="NeoFoodClub link">
       <button class="btn solid" id="impBtn">Import</button>
+      <button class="btn solid" id="liveBtn">Load today's round</button>
       <button class="btn" id="resetBtn">Clear overrides</button>
     </div>
     <p class="msg" id="msg"></p>
@@ -315,7 +319,7 @@ $("impBtn").addEventListener("click",()=>{
   S.arenas=pir.map((ar,a)=>{const od=odds[a].length===5?odds[a].slice(1):odds[a];
     return ar.map((id,i)=>({n:NAMES[id-1]||("Pirate "+id),o:Math.max(2,Math.min(13,Math.round(+od[i])||2)),p:null}))});
   const r=s.match(/round=(\d+)/);
-  S.sample=false;save();buildArenas();compute();
+  S.round=r?+r[1]:null;S.fetched=null;S.sample=false;save();buildArenas();compute();showLive();
   $("msg").textContent="Imported"+(r?` round ${r[1]}`:"")+". Check the odds against the betting page before you bet.";
 });
 $("resetBtn").addEventListener("click",()=>{S.arenas.forEach(ar=>ar.forEach(p=>p.p=null));save();buildArenas();compute();$("msg").textContent="Win % overrides cleared."});
@@ -326,7 +330,39 @@ $("copyBtn").addEventListener("click",async()=>{
   catch(e){$("copyBox").innerHTML=`<textarea readonly aria-label="Bets to copy"></textarea>`;const ta=$("copyBox").firstChild;ta.value=txt;ta.select();}
 });
 
-buildArenas();compute();
+// Today's round, from NeoFoodClub's public round data (pirates, current odds, foods).
+const CDN="https://cdn.neofood.club/";
+async function loadLive(manual){
+  const btn=$("liveBtn");btn.disabled=true;
+  try{
+    const n=(await (await fetch(CDN+"current_round.txt",{cache:"no-store"})).text()).trim();
+    if(!/^\d+$/.test(n))throw new Error("bad round number");
+    const d=await (await fetch(`${CDN}rounds/${n}.json`,{cache:"no-store"})).json();
+    const ok=Array.isArray(d.pirates)&&d.pirates.length===5&&d.pirates.every(a=>Array.isArray(a)&&a.length===4)&&Array.isArray(d.currentOdds)&&d.currentOdds.length===5;
+    if(!ok)throw new Error("unexpected round data");
+    const same=S.round===+n&&!S.sample;
+    S.arenas=d.pirates.map((ar,a)=>{const od=d.currentOdds[a].length===5?d.currentOdds[a].slice(1):d.currentOdds[a];
+      return ar.map((id,i)=>{const prev=same?S.arenas[a][i]:null;
+        return {n:NAMES[id-1]||("Pirate "+id),o:Math.max(2,Math.min(13,Math.round(+od[i])||2)),p:prev&&prev.n===NAMES[id-1]?prev.p:null};});});
+    S.round=+n;S.sample=false;S.fetched=d.lastChange||d.timestamp||null;
+    save();buildArenas();compute();showLive();
+    if(manual)$("msg").textContent=`Loaded round ${n}${same?" (your Win % entries were kept)":""}.`;
+  }catch(e){
+    if(manual||S.sample)$("msg").textContent="Couldn't load today's round (are you offline?). You can still type the odds in below.";
+  }finally{btn.disabled=false}
+}
+function showLive(){
+  const el=$("live");
+  if(!S.round||S.sample){el.hidden=true;return}
+  const t=S.fetched?new Date(S.fetched):null;
+  el.textContent=`Round ${S.round}`+(t&&!isNaN(t)?` · odds as of ${t.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`:"");
+  el.hidden=false;
+}
+$("liveBtn").addEventListener("click",()=>loadLive(true));
+document.addEventListener("input",e=>{if(/^o\d_\d$/.test(e.target.id)||e.target.id==="imp"){S.fetched=null;}},true);
+
+buildArenas();compute();showLive();
+loadLive(false);
 }
 </script>
 <script src="../../assets/pwa.js"></script>

@@ -1,6 +1,6 @@
 // Offline support. Pages load network-first so updates show up right away;
 // static assets come from cache; Google Fonts are cached once fetched.
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = `neotools-${VERSION}`;
 const PRECACHE = [
   "./",
