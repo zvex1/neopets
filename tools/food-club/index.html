@@ -135,10 +135,10 @@ textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,mo
 <section class="how"><details>
   <summary>How the math works</summary>
   <ul>
-    <li><b>Win %</b> is an estimate. By default it takes 1 ÷ odds for each pirate and scales the arena so the four add up to 100%. That's a rough guess, not a real model. If you have better numbers (from NeoFoodClub's probabilities, for example), type them into the Win % boxes. Pirates you leave blank share whatever chance is left over.</li>
+    <li><b>Win %</b> is an estimate. By default it takes 1 ÷ odds for each pirate and scales the arena so the four add up to 100%. That's a rough guess, not a real model. With it, every pirate in an arena gets the same edge (1 ÷ book), so the picks only reflect which arenas have generous odds, and the expected profit is only as good as that guess. If you have better numbers (from NeoFoodClub's probabilities, for example), type them into the Win % boxes. Pirates you leave blank share whatever chance is left over.</li>
     <li><b>Edge</b> is Win % × odds. Anything over 1.00× pays back more than it costs on average.</li>
     <li><b>Book</b> is the sum of 1 ÷ odds for an arena. Under 100% means the odds there are generous, so the arena leans in your favor.</li>
-    <li>It scores all 3,124 possible bets, from single pirates up to one pick in each of the 5 arenas. It keeps the ones with positive expected profit that clear your minimum win chance, then takes the top ones by expected NP.</li>
+    <li>It scores all 3,124 possible bets, from single pirates up to one pick in each of the 5 arenas. It keeps the ones with positive expected profit that clear your minimum win chance, then takes the top ones by expected NP. When bets tie, the one with the higher win chance goes first.</li>
     <li>Each bet is your max bet, except when it would win more than the 1,000,000 NP cap. Then it's cut to the smallest stake that still wins the full 1M.</li>
     <li>Max bet is 50 + 2 × account age in days. The betting page shows yours too.</li>
     <li>Arenas are treated as independent. The outcome bars come from all 1,024 ways the five arenas can finish.</li>
@@ -202,7 +202,9 @@ function compute(){
     const amt=Math.min(maxBet,Math.ceil(1e6/odds)),pay=Math.min(odds*amt,1e6),ev=p*pay-amt;
     if(ev>0)all.push({pick,odds,p,amt,pay,ev});
   }
-  all.sort((a,b)=>b.ev-a.ev);
+  // Ties are common (with the default Win %, every pirate in an arena has the same edge),
+  // so break them toward the bet that wins more often instead of by enumeration order.
+  all.sort((a,b)=>Math.abs(b.ev-a.ev)>1e-6?b.ev-a.ev:b.p-a.p);
   const bets=all.slice(0,S.n);
   const cost=bets.reduce((s,b)=>s+b.amt,0),evSum=bets.reduce((s,b)=>s+b.ev,0);
   let pProfit=0,pBust=0;const bk=[0,0,0,0,0];
