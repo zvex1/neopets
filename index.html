@@ -16,35 +16,129 @@
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <style>
-.grid{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,18em),1fr))}
-.tool{display:flex;flex-direction:column;gap:6px;padding:20px;border:4px solid var(--line);border-radius:22px;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 7px 0 var(--shadow);transition:transform .12s,box-shadow .12s}
+.top{padding-bottom:20px;border-bottom:0}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:clamp(56px,9vw,76px);height:auto;flex:none;filter:drop-shadow(0 4px 0 #22264b)}
+
+/* Blue nav strip under the banner */
+.nav{background:#2f6fdb;border-top:4px solid #22264b;border-bottom:4px solid #22264b;position:sticky;top:0;z-index:5}
+.nav .in{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 14px;color:#fff;text-decoration:none;font:400 18px/1 var(--display);letter-spacing:.02em;text-shadow:0 2px 0 #22264b}
+.nav a:hover,.nav a[aria-current]{background:#ffffff26}
+.nav a.soon{opacity:.65}
+
+.page{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px;display:grid;gap:28px}
+
+/* Welcome bubble */
+.hello{display:flex;gap:16px;align-items:flex-end}
+.hello svg{width:84px;height:auto;flex:none}
+.bubble{position:relative;background:var(--card);border:4px solid var(--line);border-radius:22px;padding:14px 18px;box-shadow:0 6px 0 var(--shadow);max-width:62ch}
+.bubble::before{content:"";position:absolute;left:-17px;bottom:18px;border:12px solid transparent;border-right:16px solid var(--line);border-left:0}
+.bubble::after{content:"";position:absolute;left:-10px;bottom:21px;border:9px solid transparent;border-right:12px solid var(--card);border-left:0}
+.bubble h2{font:400 26px/1.15 var(--display);margin:0 0 4px;color:var(--coral)}
+.bubble p{margin:0}
+.bubble .day{color:var(--mute);font-size:14px}
+
+/* Land sections */
+.land>header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.land>header .flag{white-space:nowrap;flex:none;font:400 22px/1 var(--display);color:#fff;background:var(--lc);border:3px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 14px;box-shadow:0 4px 0 var(--shadow);text-shadow:0 2px 0 #0004}
+.land>header p{margin:0;color:var(--mute)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr))}
+
+.tool{display:flex;flex-direction:column;border:4px solid var(--line);border-radius:22px;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 7px 0 var(--shadow);overflow:hidden;transition:transform .12s,box-shadow .12s}
 .tool:hover{transform:translateY(-3px) rotate(-.5deg);box-shadow:0 10px 0 var(--shadow)}
 .tool:active{transform:translateY(4px);box-shadow:0 3px 0 var(--shadow)}
-.tool h2{font:400 30px/1.1 var(--display);margin:0;color:var(--sea)}
+.tool .art{position:relative;height:120px;background:var(--lc);border-bottom:4px solid var(--line);display:grid;place-items:center}
+.tool .art svg{height:96px;width:auto}
+.tool .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.tool h3{font:400 28px/1.1 var(--display);margin:0;color:var(--sea)}
 .tool p{margin:0;color:var(--mute)}
-.tag{align-self:flex-start;background:var(--coral);color:#fff;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
-.soon{border-style:dashed;box-shadow:none;background:transparent;color:var(--mute)}
-.soon h2{color:var(--mute)}
+.tag{position:absolute;top:10px;right:10px;background:var(--coral);color:#fff;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.go{margin-top:6px;align-self:flex-start;color:#fff;background:#2f6fdb;border:3px solid #22264b;border-radius:999px;padding:4px 14px;font-weight:800;box-shadow:0 3px 0 #22264b}
+
+.soonbox{border:4px dashed var(--line);border-radius:22px;padding:20px;color:var(--mute);display:grid;align-content:center;gap:4px;min-height:12em}
+.soonbox h3{font:400 26px/1.1 var(--display);margin:0}
+
 .install{display:none}
 .install.show{display:inline-block;cursor:pointer}
+footer{border-top:4px solid var(--line);background:var(--sand);color:var(--ink);text-align:center;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font-size:14px}
+@media(max-width:520px){.hello svg{width:60px}.bubble h2{font-size:22px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
-  <div><h1>Neopets Tools</h1>
-  <p>Calculators and helpers for your daily Neopets rounds. Install it to use them offline.</p></div>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#2f6fdb" stroke="#22264b" stroke-width="6"/><path d="M50 18 L58 40 L82 41 L63 55 L70 78 L50 64 L30 78 L37 55 L18 41 L42 40 Z" fill="#fff" stroke="#22264b" stroke-width="4" stroke-linejoin="round"/></svg>
+    <div><h1>Neopets Tools</h1>
+    <p>Calculators and helpers for your daily trip around Neopia.</p></div>
+  </div>
   <button class="install" id="install">Install app</button>
 </div></header>
+<nav class="nav" aria-label="Lands"><div class="in" id="nav"></div></nav>
 
-<main class="grid" id="grid"></main>
+<main class="page">
+  <section class="hello">
+    <svg viewBox="0 0 100 110" aria-hidden="true">
+      <ellipse cx="50" cy="104" rx="30" ry="5" fill="#0002"/>
+      <path d="M22 30 L14 4 L38 20 Z M78 30 L86 4 L62 20 Z" fill="#ffc233" stroke="#22264b" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="62" rx="38" ry="40" fill="#ffc233" stroke="#22264b" stroke-width="5"/>
+      <ellipse cx="50" cy="76" rx="22" ry="18" fill="#fff3c4"/>
+      <ellipse cx="37" cy="52" rx="7" ry="9" fill="#22264b"/><ellipse cx="63" cy="52" rx="7" ry="9" fill="#22264b"/>
+      <circle cx="39" cy="49" r="2.5" fill="#fff"/><circle cx="65" cy="49" r="2.5" fill="#fff"/>
+      <path d="M42 72 Q50 80 58 72" fill="none" stroke="#22264b" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="26" cy="66" r="5" fill="#ff8a65" opacity=".7"/><circle cx="74" cy="66" r="5" fill="#ff8a65" opacity=".7"/>
+    </svg>
+    <div class="bubble">
+      <h2 id="greet">Welcome back, Neopian!</h2>
+      <p>Pick a tool below to get started. <span class="day" id="day"></span></p>
+    </div>
+  </section>
+  <div id="lands"></div>
+</main>
+
+<footer>Fan-made helper tools. Not affiliated with or endorsed by Neopets.</footer>
 
 <script src="tools.js"></script>
 <script>
 {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  document.getElementById("grid").innerHTML =
-    TOOLS.map(t => `<a class="tool" href="tools/${t.slug}/">${t.tag ? `<span class="tag">${esc(t.tag)}</span>` : ""}<h2>${esc(t.name)}</h2><p>${esc(t.blurb)}</p></a>`).join("") +
-    `<div class="tool soon"><h2>More soon</h2><p>New tools will show up here.</p></div>`;
+  const ART = {
+    "food-club": `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <path d="M20 78 Q80 96 140 78 L132 92 Q80 104 28 92 Z" fill="#7a4a24" stroke="#22264b" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="80" cy="74" rx="62" ry="14" fill="#fff" stroke="#22264b" stroke-width="4"/>
+      <path d="M50 70 Q48 44 80 40 Q112 44 110 70 Z" fill="#e0782a" stroke="#22264b" stroke-width="4"/>
+      <path d="M58 56 Q80 50 102 56" fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M80 40 L80 10" stroke="#22264b" stroke-width="4"/>
+      <path d="M80 10 L108 16 L80 24 Z" fill="#1b1b2f" stroke="#22264b" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="91" cy="16" r="3" fill="#fff"/>
+      <circle cx="36" cy="66" r="7" fill="#ff5a5a" stroke="#22264b" stroke-width="3"/><circle cx="124" cy="66" r="7" fill="#8bd450" stroke="#22264b" stroke-width="3"/>
+    </svg>`,
+  };
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  // Neopia runs on Neopian Standard Time (US Pacific).
+  const nst = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+  const h = nst.getHours();
+  document.getElementById("greet").textContent = h < 12 ? "Good morning, Neopian!" : h < 18 ? "Good afternoon, Neopian!" : "Good evening, Neopian!";
+  document.getElementById("day").textContent = `It's ${days[nst.getDay()]}, ${nst.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} NST.`;
+
+  const byLand = {};
+  TOOLS.forEach(t => (byLand[t.land] ||= []).push(t));
+  document.getElementById("nav").innerHTML = Object.entries(LANDS).map(([k,l]) => `<a href="#${k}">${esc(l.name)}</a>`).join("") +
+    `<a class="soon" href="#more">More lands soon</a>`;
+  document.getElementById("lands").innerHTML = Object.entries(LANDS).map(([k,l]) => `
+    <section class="land" id="${k}" style="--lc:${l.color}">
+      <header><span class="flag">${esc(l.name)}</span><p>${esc(l.blurb)}</p></header>
+      <div class="grid">${(byLand[k]||[]).map(t => `
+        <a class="tool" href="tools/${t.slug}/">
+          <div class="art">${ART[t.art]||""}${t.tag?`<span class="tag">${esc(t.tag)}</span>`:""}</div>
+          <div class="body"><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><span class="go">Open →</span></div>
+        </a>`).join("")}
+      </div>
+    </section>`).join("") + `
+    <section class="land" id="more" style="--lc:#8a5cd6;margin-top:28px">
+      <header><span class="flag">Coming soon</span><p>More tools from around Neopia.</p></header>
+      <div class="grid"><div class="soonbox"><h3>Your next tool</h3><p>New tools will show up here, sorted by land.</p></div></div>
+    </section>`;
 
   let prompt;
   const btn = document.getElementById("install");
