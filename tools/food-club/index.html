@@ -69,12 +69,16 @@
 .ah{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;background:var(--sand)}
 .ah h2{font:400 24px/1.1 "Pirata One",Georgia,serif;margin:0}
 .book{font-size:14px;color:var(--mute)}
-.row,.hd{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 5.2em 3.6em;gap:8px;align-items:center;padding:6px 14px;position:relative}
+.row,.hd{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 5.2em 4.6em;gap:8px;align-items:center;padding:6px 14px;position:relative}
 .hd{font-size:13px;color:var(--mute);padding-top:8px;padding-bottom:0}
 .hd span:nth-child(n+2){text-align:right}
 .row input,.row select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;width:100%}
 .row .pp{text-align:right}
-.row .ed{text-align:right;font-size:14px}
+@media(max-width:480px){.row,.hd{grid-template-columns:minmax(0,1fr) 4.2em 3.9em 4.3em;gap:6px;padding-inline:10px}.row input,.row select{padding:6px}.bar{left:10px}}
+.row .ed{text-align:right;font-size:14px;line-height:1.25}
+.ed b{display:block;font-weight:500;color:var(--ink)}
+.ed small{font-size:13px;color:var(--mute)}
+.ed.pos small{color:var(--good);font-weight:500}
 .ed.pos{color:var(--good);font-weight:500}
 .bar{position:absolute;left:14px;bottom:2px;height:3px;border-radius:2px;background:var(--sea);opacity:.55;transition:width .25s}
 .row.pick .bar{background:var(--coral);opacity:1}
@@ -136,7 +140,8 @@ textarea{width:100%;min-height:9em;margin-top:10px;font:14px/1.4 ui-monospace,mo
   <summary>How the math works</summary>
   <ul>
     <li><b>Win %</b> is an estimate. By default it takes 1 ÷ odds for each pirate and scales the arena so the four add up to 100%. That's a rough guess, not a real model. With it, every pirate in an arena gets the same edge (1 ÷ book), so the picks only reflect which arenas have generous odds, and the expected profit is only as good as that guess. If you have better numbers (from NeoFoodClub's probabilities, for example), type them into the Win % boxes. Pirates you leave blank share whatever chance is left over.</li>
-    <li><b>Edge</b> is Win % × odds. Anything over 1.00× pays back more than it costs on average.</li>
+    <li><b>Fair odds</b> are 1 ÷ Win %: the payout at which a bet breaks even. When the listed odds are higher than the fair odds, the pirate is worth backing.</li>
+    <li><b>Edge</b> is Win % × odds, the same as listed odds ÷ fair odds. Anything over 1.00× pays back more than it costs on average.</li>
     <li><b>Book</b> is the sum of 1 ÷ odds for an arena. Under 100% means the odds there are generous, so the arena leans in your favor.</li>
     <li>It scores all 3,124 possible bets, from single pirates up to one pick in each of the 5 arenas. It keeps the ones with positive expected profit that clear your minimum win chance, then takes the top ones by expected NP. When bets tie, the one with the higher win chance goes first.</li>
     <li>Each bet is your max bet, except when it would win more than the 1,000,000 NP cap. Then it's cut to the smallest stake that still wins the full 1M.</li>
@@ -170,7 +175,7 @@ const oddsOpts=Array.from({length:12},(_,i)=>i+2);
 
 function buildArenas(){
   $("arenas").innerHTML=S.arenas.map((ar,a)=>`<div class="arena"><div class="ah"><h2>${ARENAS[a]}</h2><span class="book num" id="bk${a}"></span></div>
-  <div class="hd"><span>Pirate</span><span>Odds</span><span>Win %</span><span>Edge</span></div>
+  <div class="hd"><span>Pirate</span><span>Odds</span><span>Win %</span><span title="Fair odds = 1 ÷ win chance. Edge = listed ÷ fair.">Fair · edge</span></div>
   ${ar.map((p,i)=>`<div class="row" id="r${a}_${i}">
     <input class="nm" list="pl" id="n${a}_${i}" value="${esc(p.n)}" aria-label="${ARENAS[a]} pirate ${i+1}">
     <select id="o${a}_${i}" aria-label="Odds">${oddsOpts.map(o=>`<option value="${o}"${o===p.o?" selected":""}>${o}:1</option>`).join("")}</select>
@@ -229,7 +234,8 @@ function renderArenas(P,bets){
     $("bk"+a).textContent="Book "+pc(book);
     ar.forEach((p,i)=>{
       const edge=P[a][i]*p.o;
-      const e=$(`e${a}_${i}`);e.textContent=edge.toFixed(2)+"×";e.className="ed num"+(edge>1?" pos":"");
+      const e=$(`e${a}_${i}`);const fair=P[a][i]>0?1/P[a][i]:Infinity;
+      e.innerHTML=`<b>${isFinite(fair)?(fair<10?fair.toFixed(2):fair.toFixed(1))+":1":"—"}</b><small>${edge.toFixed(2)}×</small>`;e.className="ed num"+(edge>1?" pos":"");
       $(`p${a}_${i}`).placeholder=(P[a][i]*100).toFixed(1);
       $(`b${a}_${i}`).style.width=`calc(${(P[a][i]*100).toFixed(1)}% - ${(P[a][i]*28).toFixed(1)}px)`;
       $(`r${a}_${i}`).classList.toggle("pick",bets.some(b=>b.pick[a]===i));
