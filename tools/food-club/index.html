@@ -179,10 +179,12 @@ const fmt=n=>Math.round(n).toLocaleString("en-US");
 const pc=(p,d)=>(p*100).toFixed(d??0)+"%";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const fresh=()=>({maxBet:8230,n:10,minP:0.05,sample:true,arenas:SAMPLE.map(a=>a.map(([n,o])=>({n,o,p:null})))});
+const fresh=()=>({maxBet:8230,n:10,minP:0.1,minPv:2,sample:true,arenas:SAMPLE.map(a=>a.map(([n,o])=>({n,o,p:null})))});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null}
 if(!S||!Array.isArray(S.arenas)||S.arenas.length!==5)S=fresh();
+// The default minimum win chance moved from 5% to 10%. Move saved slips still on the old default, once.
+if(S.minPv!==2){if(S.minP===0.05)S.minP=0.1;S.minPv=2;}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 $("pl").innerHTML=NAMES.map(n=>`<option value="${n}">`).join("");
